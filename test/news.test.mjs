@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { isRecent, filterEligibleItems, freshnessBonus, isRelevant, isNotBlocked, scorePriority, sortByPriorityAndFreshness } from '../src/news.ts';
+const NOW = Date.parse('2026-08-17T12:00:00Z');
+const item = (extra={}) => ({title:'Аэропорт Шереметьево открыл новый рейс',description:'',url:'https://example.com/news',sourceName:'Google News RU',pubDate:new Date(NOW-3600000).toISOString(),priority:0,...extra});
+test('24-hour cutoff, missing dates and future dates',()=>{assert.equal(isRecent(item(),NOW),true);assert.equal(isRecent(item({pubDate:new Date(NOW-86400000).toISOString()}),NOW),true);assert.equal(isRecent(item({pubDate:new Date(NOW-86400001).toISOString()}),NOW),false);assert.equal(isRecent(item({pubDate:undefined}),NOW),false);assert.equal(isRecent(item({pubDate:new Date(NOW+600000).toISOString()}),NOW),false)});
+test('filter removes stale or irrelevant stories',()=>{const fresh=item();assert.deepEqual(filterEligibleItems([fresh,item({pubDate:undefined}),item({title:'В городе отремонтировали парк'})],NOW),[fresh])});
+test('freshness ranking',()=>{for(const [h,score] of [[2,15],[8,8],[18,3],[25,0]])assert.equal(freshnessBonus(item({pubDate:new Date(NOW-h*3600000).toISOString()}),NOW),score)});
+test('aviation relevance',()=>{assert.equal(isRelevant(item()),true);assert.equal(isRelevant(item({title:'Победа в матче'})),false);assert.equal(isRelevant(item({title:'В Казани построят терминал метро'})),false)});
+test('configured topic exclusions',()=>{assert.equal(isNotBlocked(item()),true);assert.equal(isNotBlocked(item({title:'COVID: новые правила в аэропорту'})),false)});
+test('airport priority',()=>{const score=title=>scorePriority(item({title}),[],NOW);assert.ok(score('Шереметьево: новый рейс')>score('Домодедово: новый рейс'));assert.ok(score('Домодедово: новый рейс')>score('Внуково: новый рейс'))});
+test('newest first on tie',()=>{const a=item({priority:2,pubDate:new Date(NOW-1000).toISOString()}),b=item({priority:2,pubDate:new Date(NOW-2000).toISOString()});assert.deepEqual(sortByPriorityAndFreshness([b,a]),[a,b])});
