@@ -1,6 +1,6 @@
 # AviaRadar — news processing core
 
-An offline, dependency-free extraction of the aviation news filtering and ranking module from the AviaRadar Manus export dated 2026-12-31. This is a private review candidate, not a verified release of the complete production system.
+An offline, dependency-free extraction of the aviation news filtering and ranking module from the AviaRadar Manus export dated 2026-12-31. This is an initial standalone release of the offline core (v0.1.0), not a verified release of the complete production system.
 
 ## Features
 
@@ -26,4 +26,4 @@ Heuristic relevance and scoring are not fact-checking. Substring matches can cau
 
 ## Provenance and license
 
-The filtering and ranking code was extracted from `scraper.ts` in the supplied export; the offline CLI, tests and explicit reference clock are new reconstruction work. The original source tree and dependency lockfile were not recovered. Distribution and licensing must be verified by the owner before changing repository visibility. No open-source license is asserted yet.
+The filtering and ranking code was extracted from `scraper.ts` in the supplied export; the offline CLI, tests and explicit reference clock are new reconstruction work. The original source tree and dependency lockfile were not recovered. The standalone core and newly authored supporting files are distributed under the MIT license. The separate production deployment, exported logs and other material are not included. No third-party adoption is claimed.
